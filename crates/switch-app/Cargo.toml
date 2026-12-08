@@ -16,7 +16,7 @@ sha2 = "0.10"
 switch-domain = { path = "../switch-domain" }
 switch-postgres = { path = "../switch-postgres" }
 thiserror.workspace = true
-toml = "0.8"
+toml = "1.2"
 tracing.workspace = true
 
 [dev-dependencies]

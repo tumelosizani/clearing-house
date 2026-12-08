@@ -786,7 +786,7 @@ available = "2000.00"
     )
     .unwrap();
     assert!(body.contains("<status>RJCT</status>"));
-    assert!(body.contains("<reasonCode>AM02</reasonCode>"));
+    assert!(body.contains("<reason_code>AM02</reason_code>"));
 
     // 2. Valid DNS transfer from FINTECH01 -> WALLETZA1 settles onto BANKGB2L's position
     let dns_xml = over_limit_xml

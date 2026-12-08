@@ -1,0 +1,33 @@
+[package]
+name = "switch-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+dotenvy = "0.15"
+hyper-rustls = { version = "0.27", default-features = false, features = ["ring", "http1", "tls12", "webpki-roots"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+iso20022-codec = { path = "../iso20022-codec" }
+rust_decimal.workspace = true
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+serde.workspace = true
+serde_json.workspace = true
+switch-app = { path = "../switch-app" }
+switch-domain = { path = "../switch-domain" }
+switch-postgres = { path = "../switch-postgres" }
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tower = { version = "0.5", features = ["util"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+x509-parser = "0.16"
+
+[dev-dependencies]
+ed25519-dalek = "2"
+serde_json.workspace = true
+sqlx = { version = "0.8.6", default-features = false }
+tower = { version = "0.5", features = ["util"] }

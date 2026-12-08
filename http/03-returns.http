@@ -1,0 +1,129 @@
+### ---------------------------------------------------------------------------
+### Payment Returns (pacs.004.001.14 / pacs.004.001.15)
+### ---------------------------------------------------------------------------
+# Reverses a previously settled payment. For sponsored participants, the return
+# automatically debits/credits the stored settlement_creditor and
+# settlement_debtor positions (e.g. sponsor SBZAZAJJ).
+
+### Return a settled payment via pacs.004.001.14 (XML)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.14">
+  <PmtRtr>
+    <GrpHdr>
+      <MsgId>RTR-ZA-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T15:10:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <TxInf>
+      <RtrId>RTR-ZA-001</RtrId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>MSG-ZA-20261129-001</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.14</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlEndToEndId>E2E-ZA-20261129-001</OrgnlEndToEndId>
+      <RtrdIntrBkSttlmAmt Ccy="ZAR">1250.00</RtrdIntrBkSttlmAmt>
+      <RtrRsnInf>
+        <Rsn>
+          <Cd>AC04</Cd>
+        </Rsn>
+      </RtrRsnInf>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+    </TxInf>
+  </PmtRtr>
+</Document>
+
+### Return a settled payment via pacs.004.001.14 (camelCase JSON)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "RTR-ZA-20261129-002",
+    "creationDateTime": "2026-11-29T15:11:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "transactionInformation": [
+    {
+      "returnIdentification": "RTR-ZA-002",
+      "originalGroupInformation": {
+        "originalMessageIdentification": "MSG-ZA-20261129-002",
+        "originalMessageNameIdentification": "pacs.008.001.14"
+      },
+      "originalEndToEndIdentification": "E2E-ZA-20261129-002",
+      "returnedInterbankSettlementAmount": {
+        "amount": "850.50",
+        "currency": "ZAR"
+      },
+      "returnReasonInformation": [
+        {
+          "code": "AC04"
+        }
+      ],
+      "debtorAgent": {
+        "bicfi": "ABSAZAJJ"
+      },
+      "creditorAgent": {
+        "bicfi": "FIRNZAJJ"
+      }
+    }
+  ]
+}
+
+### Return a settled payment via pacs.004.001.15 (XML)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.15">
+  <PmtRtr>
+    <GrpHdr>
+      <MsgId>RTR-ZA-20261129-003</MsgId>
+      <CreDtTm>2026-11-29T18:10:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <TxInf>
+      <RtrId>RTR-ZA-003</RtrId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>MSG-ZA-20261129-001</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.14</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlEndToEndId>E2E-ZA-20261129-001</OrgnlEndToEndId>
+      <RtrdIntrBkSttlmAmt Ccy="ZAR">1250.00</RtrdIntrBkSttlmAmt>
+      <RtrRsnInf>
+        <Rsn>
+          <Cd>AC04</Cd>
+        </Rsn>
+      </RtrRsnInf>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+    </TxInf>
+  </PmtRtr>
+</Document>

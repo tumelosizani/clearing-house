@@ -1,0 +1,214 @@
+### ---------------------------------------------------------------------------
+### Instant Payments (pacs.008) — Banks (BICFI) & Non-Banks (ClrSysMmbId/Othr)
+### ---------------------------------------------------------------------------
+
+### Submit bank-to-bank pacs.008.001.14 credit transfer (XML)
+# Reserves ZAR 1,250.00 from ABSAZAJJ; on creditor ACCP, settles to SBZAZAJJ.
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.14">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-ZA-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T15:00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>E2E-ZA-20261129-001</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">1250.00</IntrBkSttlmAmt>
+      <ChrgBr>SLEV</ChrgBr>
+      <Dbtr>
+        <Nm>Thabo Mokoena</Nm>
+      </Dbtr>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Lerato Dlamini</Nm>
+      </Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+### Submit bank-to-bank pacs.008.001.14 credit transfer (camelCase JSON)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-ZA-20261129-002",
+    "creationDateTime": "2026-11-29T15:01:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-ZA-20261129-002"
+      },
+      "settlementAmount": {
+        "amount": "850.50",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Naledi Khumalo"
+      },
+      "debtorAgent": {
+        "bicfi": "ABSAZAJJ"
+      },
+      "creditorAgent": {
+        "bicfi": "FIRNZAJJ"
+      },
+      "creditor": {
+        "name": "Sipho Ndlovu"
+      }
+    }
+  ]
+}
+
+### Submit non-bank pacs.008 XML: Direct PSP (ClrSysMmbId) -> Sponsored Wallet (Othr)
+# Non-banks without a SWIFT BIC use <ClrSysMmbId><MmbId> or <Othr><Id> per XSD.
+# Clearing reserves ZAR 350.00 from ZA-FINTECH-01; on creditor ACCP, credits SBZAZAJJ.
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.14">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-NB-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T15:02:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>E2E-NB-20261129-001</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">350.00</IntrBkSttlmAmt>
+      <ChrgBr>SLEV</ChrgBr>
+      <Dbtr>
+        <Nm>Thabo Mokoena</Nm>
+      </Dbtr>
+      <DbtrAgt>
+        <FinInstnId>
+          <ClrSysMmbId>
+            <MmbId>ZA-FINTECH-01</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <Othr>
+            <Id>ZA-WALLET-01</Id>
+          </Othr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Lerato Dlamini</Nm>
+      </Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+### Submit non-bank pacs.008 JSON (clearingSystemMemberId -> otherId)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-NB-20261129-002",
+    "creationDateTime": "2026-11-29T15:03:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-NB-20261129-002"
+      },
+      "settlementAmount": {
+        "amount": "120.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Thabo Mokoena"
+      },
+      "debtorAgent": {
+        "clearingSystemMemberId": "ZA-FINTECH-01"
+      },
+      "creditorAgent": {
+        "otherId": "ZA-WALLET-01"
+      },
+      "creditor": {
+        "name": "Lerato Dlamini"
+      }
+    }
+  ]
+}
+
+### Submit pacs.008 exceeding ZA-WALLET-01 R3,000 limit (expects RJCT / AM02)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-NB-20261129-003",
+    "creationDateTime": "2026-11-29T15:04:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-NB-20261129-003"
+      },
+      "settlementAmount": {
+        "amount": "4500.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Thabo Mokoena"
+      },
+      "debtorAgent": {
+        "clearingSystemMemberId": "ZA-FINTECH-01"
+      },
+      "creditorAgent": {
+        "otherId": "ZA-WALLET-01"
+      },
+      "creditor": {
+        "name": "Lerato Dlamini"
+      }
+    }
+  ]
+}
+
+### Get payment status (JSON)
+GET http://localhost:8080/v1/payments/ZA-FINTECH-01/E2E-NB-20261129-001
+Accept: application/json
+
+### Get payment status (ISO 20022 pacs.002 XML)
+GET http://localhost:8080/v1/payments/ABSAZAJJ/E2E-ZA-20261129-001
+Accept: application/xml

@@ -1,0 +1,23 @@
+[package]
+name = "switch-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = "2"
+iso20022-codec = { path = "../iso20022-codec" }
+object_store = { version = "0.11", features = ["aws"] }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+switch-domain = { path = "../switch-domain" }
+switch-postgres = { path = "../switch-postgres" }
+thiserror.workspace = true
+toml = "0.8"
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

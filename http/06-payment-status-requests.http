@@ -1,0 +1,68 @@
+### ---------------------------------------------------------------------------
+### Payment Status Requests (pacs.028.001.07) — Bank (BICFI) & Non-Bank
+### ---------------------------------------------------------------------------
+
+### Query payment status via pacs.028.001.07 (XML, debtor in OrgnlTxRef.DbtrAgt)
+# Queries E2E-ZA-20261129-001 submitted by ABSAZAJJ in 02-instant-payments.http.
+POST http://localhost:8080/v1/pacs028
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.028.001.07">
+  <FIToFIPmtStsReq>
+    <GrpHdr>
+      <MsgId>STSREQ-ZA-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T18:00:00Z</CreDtTm>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+    </GrpHdr>
+    <TxInf>
+      <StsReqId>REQ-ZA-001</StsReqId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>MSG-ZA-20261129-001</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.14</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlEndToEndId>E2E-ZA-20261129-001</OrgnlEndToEndId>
+      <OrgnlTxRef>
+        <DbtrAgt>
+          <FinInstnId>
+            <BICFI>ABSAZAJJ</BICFI>
+          </FinInstnId>
+        </DbtrAgt>
+        <CdtrAgt>
+          <FinInstnId>
+            <BICFI>SBZAZAJJ</BICFI>
+          </FinInstnId>
+        </CdtrAgt>
+      </OrgnlTxRef>
+    </TxInf>
+  </FIToFIPmtStsReq>
+</Document>
+
+### Query payment status via pacs.028.001.07 (camelCase JSON, debtor in GrpHdr.InstgAgt)
+POST http://localhost:8080/v1/pacs028
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "STSREQ-ZA-20261129-002",
+    "creationDateTime": "2026-11-29T18:01:00Z",
+    "instructingAgent": {
+      "bicfi": "ABSAZAJJ"
+    }
+  },
+  "transactionInformation": [
+    {
+      "statusRequestIdentification": "REQ-ZA-002",
+      "originalGroupInformation": {
+        "originalMessageIdentification": "MSG-ZA-20261129-002",
+        "originalMessageNameIdentification": "pacs.008.001.14"
+      },
+      "originalEndToEndIdentification": "E2E-ZA-20261129-002"
+    }
+  ]
+}

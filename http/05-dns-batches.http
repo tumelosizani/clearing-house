@@ -1,0 +1,128 @@
+### ---------------------------------------------------------------------------
+### Deferred Net Settlement (DNS) Batches & camt.053 Statements
+### ---------------------------------------------------------------------------
+# DNS batches accumulate pacs.008 instructions and settle multilateral net
+# positions atomically on close. Sponsored non-banks' net obligations roll up
+# into their sponsor bank's clearing_positions row.
+
+### Enqueue bank DNS payment 1 (ABSAZAJJ -> SBZAZAJJ, ZAR 2,000.00)
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-ZAR-20261129-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-ZA-MSG-001",
+    "creationDateTime": "2026-11-29T15:20:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-ZA-E2E-001"
+      },
+      "settlementAmount": {
+        "amount": "2000.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Thabo Mokoena"
+      },
+      "debtorAgent": {
+        "bicfi": "ABSAZAJJ"
+      },
+      "creditorAgent": {
+        "bicfi": "SBZAZAJJ"
+      },
+      "creditor": {
+        "name": "Lerato Dlamini"
+      }
+    }
+  ]
+}
+
+### Enqueue bank DNS payment 2 (offsetting SBZAZAJJ -> ABSAZAJJ, ZAR 750.00)
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-ZAR-20261129-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-ZA-MSG-002",
+    "creationDateTime": "2026-11-29T15:21:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-ZA-E2E-002"
+      },
+      "settlementAmount": {
+        "amount": "750.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Lerato Dlamini"
+      },
+      "debtorAgent": {
+        "bicfi": "SBZAZAJJ"
+      },
+      "creditorAgent": {
+        "bicfi": "ABSAZAJJ"
+      },
+      "creditor": {
+        "name": "Thabo Mokoena"
+      }
+    }
+  ]
+}
+
+### Enqueue non-bank DNS payment (ZA-FINTECH-01 -> ZA-WALLET-01, settles net onto SBZAZAJJ)
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-ZAR-20261129-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-NB-MSG-003",
+    "creationDateTime": "2026-11-29T15:22:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-NB-E2E-003"
+      },
+      "settlementAmount": {
+        "amount": "500.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Naledi Khumalo"
+      },
+      "debtorAgent": {
+        "clearingSystemMemberId": "ZA-FINTECH-01"
+      },
+      "creditorAgent": {
+        "otherId": "ZA-WALLET-01"
+      },
+      "creditor": {
+        "name": "Sipho Ndlovu"
+      }
+    }
+  ]
+}
+
+### Close ZAR DNS batch & net settle (returns camt.053 statements)
+POST http://localhost:8080/v1/dns/batches/close?batchId=BATCH-ZAR-20261129-001
+Accept: application/json
+
+### Fetch participant camt.053 statement (XML)
+GET http://localhost:8080/v1/dns/batches/BATCH-ZAR-20261129-001/camt053?bic=ABSAZAJJ
+Accept: application/xml

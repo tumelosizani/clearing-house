@@ -1,0 +1,72 @@
+# Realistic synthetic South African clearing landscape (SARB PEM / PayShap model).
+# Enabled via PARTICIPANTS_CONFIG=participants.example.toml (or copy to participants.toml).
+
+[[participants]]
+id = "ABSAZAJJ"
+name = "Absa Bank South Africa"
+kind = "bank"
+settlement = { mode = "direct" }
+status = "active"
+endpointUrl = "http://127.0.0.1:8081/v1/pacs008"
+supportedCurrencies = ["ZAR", "USD"]
+maxTxAmount = "5000000.00"
+
+[[participants]]
+id = "SBZAZAJJ"
+name = "Standard Bank South Africa"
+kind = "bank"
+settlement = { mode = "direct" }
+status = "active"
+endpointUrl = "http://127.0.0.1:8082/v1/pacs008"
+supportedCurrencies = ["ZAR", "USD", "GBP"]
+maxTxAmount = "5000000.00"
+
+[[participants]]
+id = "FIRNZAJJ"
+name = "FirstRand Bank (FNB)"
+kind = "bank"
+settlement = { mode = "direct" }
+status = "active"
+endpointUrl = "http://127.0.0.1:8085/v1/pacs008"
+supportedCurrencies = ["ZAR", "USD"]
+maxTxAmount = "5000000.00"
+
+[[participants]]
+id = "ZA-FINTECH-01"
+name = "MzansiPay Instant PSP"
+kind = "non_bank"
+settlement = { mode = "direct" }
+status = "active"
+endpointUrl = "http://127.0.0.1:8083/v1/pacs008"
+supportedCurrencies = ["ZAR"]
+maxTxAmount = "50000.00"
+
+[[participants]]
+id = "ZA-WALLET-01"
+name = "KasiWallet Mobile Money"
+kind = "non_bank"
+settlement = { mode = "sponsored", sponsor = "SBZAZAJJ" }
+status = "active"
+endpointUrl = "http://127.0.0.1:8084/v1/pacs008"
+supportedCurrencies = ["ZAR"]
+maxTxAmount = "3000.00"
+
+[[openingBalances]]
+participant = "ABSAZAJJ"
+currency = "ZAR"
+available = "1000000.00"
+
+[[openingBalances]]
+participant = "SBZAZAJJ"
+currency = "ZAR"
+available = "1000000.00"
+
+[[openingBalances]]
+participant = "FIRNZAJJ"
+currency = "ZAR"
+available = "500000.00"
+
+[[openingBalances]]
+participant = "ZA-FINTECH-01"
+currency = "ZAR"
+available = "150000.00"

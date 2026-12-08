@@ -1,0 +1,16 @@
+[package]
+name = "switch-postgres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+iso20022-codec = { path = "../iso20022-codec" }
+rust_decimal.workspace = true
+serde_json.workspace = true
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "rust_decimal", "json", "migrate", "macros"] }
+switch-domain = { path = "../switch-domain" }
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

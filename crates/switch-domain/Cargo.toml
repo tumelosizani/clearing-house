@@ -1,0 +1,18 @@
+[package]
+name = "switch-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rust_decimal.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "clearing_core"
+harness = false
+path = "../../benches/clearing_core.rs"

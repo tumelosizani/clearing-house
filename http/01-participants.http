@@ -1,0 +1,118 @@
+### ---------------------------------------------------------------------------
+### Participant Registry & Liquidity Admin API (Operator Only)
+### ---------------------------------------------------------------------------
+# All /v1/participants* endpoints are operator-only. When ADMIN_API_KEY is set
+# in .env, requests must include Authorization: Bearer <key> or X-Admin-Key.
+# Missing or invalid credentials return 401 Unauthorized.
+# In RustRover, select the "local" environment in the "Run with" dropdown.
+
+### Health check (public, bypasses rate limiting & admin auth)
+GET http://localhost:8080/health
+
+### List all registered participants (banks and non-banks)
+GET http://localhost:8080/v1/participants
+Authorization: Bearer {{adminKey}}
+Accept: application/json
+
+### List non-bank participants only (?kind=bank|non_bank)
+GET http://localhost:8080/v1/participants?kind=non_bank
+X-Admin-Key: {{adminKey}}
+Accept: application/json
+
+### Get a single participant's configuration, limits, and status
+GET http://localhost:8080/v1/participants/ZA-FINTECH-01
+Authorization: Bearer {{adminKey}}
+Accept: application/json
+
+### Register a direct clearing/sponsor bank (Standard Bank South Africa)
+# Direct participants hold their own prefunded row in clearing_positions and can
+# act as a sponsor for indirect non-bank participants.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "SBZAZAJJ",
+  "name": "Standard Bank South Africa",
+  "kind": "bank",
+  "settlement": { "mode": "direct" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8082/v1/pacs008",
+  "supportedCurrencies": ["ZAR", "USD", "GBP"],
+  "maxTxAmount": "5000000.00"
+}
+
+### Register a direct non-bank PSP (e.g. licensed fintech under SARB PEM/PayShap)
+# Holds its own prefunded clearing position, enforces ZAR-only and a R50,000 cap,
+# and receives forwarded pacs.008 instructions at its own endpointUrl.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "ZA-FINTECH-01",
+  "name": "MzansiPay Instant PSP",
+  "kind": "non_bank",
+  "settlement": { "mode": "direct" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8083/v1/pacs008",
+  "supportedCurrencies": ["ZAR"],
+  "maxTxAmount": "50000.00"
+}
+
+### Register a sponsored non-bank wallet (settles via SBZAZAJJ)
+# Sponsored participants do NOT hold a clearing_positions row; their debits and
+# credits settle against their sponsor bank's (SBZAZAJJ) position, while
+# forwarded pacs.008 instructions still go to ZA-WALLET-01's own endpointUrl.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "ZA-WALLET-01",
+  "name": "KasiWallet Mobile Money",
+  "kind": "non_bank",
+  "settlement": { "mode": "sponsored", "sponsor": "SBZAZAJJ" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8084/v1/pacs008",
+  "supportedCurrencies": ["ZAR"],
+  "maxTxAmount": "3000.00"
+}
+
+### Open a prefunded clearing position for a direct participant (201 Created)
+# Fails with 400 Bad Request if called for a sponsored participant.
+POST http://localhost:8080/v1/participants/ZA-FINTECH-01/positions
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+
+{
+  "currency": "ZAR",
+  "available": "150000.00"
+}
+
+### Top up (credit) an existing direct participant position (200 OK + balance)
+POST http://localhost:8080/v1/participants/ZA-FINTECH-01/positions/credit
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "currency": "ZAR",
+  "amount": "25000.00"
+}
+
+### Suspend or update a participant (200 OK)
+# While suspended, any payment involving ZA-WALLET-01 is rejected with ISO code AG01.
+# Exceeding maxTxAmount rejects with AM02; unsupported currency rejects with AM03.
+PATCH http://localhost:8080/v1/participants/ZA-WALLET-01
+Authorization: Bearer {{adminKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "suspended",
+  "maxTxAmount": "2500.00"
+}

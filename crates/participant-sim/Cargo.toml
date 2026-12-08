@@ -1,0 +1,16 @@
+[package]
+name = "participant-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["now"] }
+clap.workspace = true
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+iso20022-codec = { path = "../iso20022-codec" }
+rust_decimal.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

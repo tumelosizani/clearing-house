@@ -1,0 +1,39 @@
+### ---------------------------------------------------------------------------
+### Proxy / Alias Directory (PayID / Mobile / Email -> Participant + Account)
+### ---------------------------------------------------------------------------
+# Supports both bank BICs and non-bank participant IDs (e.g. PayShap ShapIDs
+# or mobile numbers mapped to a fintech/wallet participant).
+
+### Register a bank PayID alias (Standard Bank)
+POST http://localhost:8080/v1/aliases
+Content-Type: application/json
+Accept: application/json
+
+{
+  "aliasType": "payid",
+  "aliasValue": "lerato.dlamini@sbza.example",
+  "bic": "SBZAZAJJ",
+  "accountId": "00192837465",
+  "displayName": "Lerato Dlamini"
+}
+
+### Register a non-bank mobile alias (PayShap-style)
+POST http://localhost:8080/v1/aliases
+Content-Type: application/json
+Accept: application/json
+
+{
+  "aliasType": "mobile",
+  "aliasValue": "+27820000001",
+  "bic": "ZA-WALLET-01",
+  "accountId": "KASI-00019283",
+  "displayName": "Lerato Dlamini"
+}
+
+### Resolve a PayID alias
+GET http://localhost:8080/v1/aliases/resolve?type=payid&value=lerato.dlamini@sbza.example
+Accept: application/json
+
+### Resolve a mobile alias
+GET http://localhost:8080/v1/aliases/resolve?type=mobile&value=%2B27820000001
+Accept: application/json

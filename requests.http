@@ -1,0 +1,686 @@
+### Health check
+GET http://localhost:8080/health
+
+### Get payment status (JSON)
+GET http://localhost:8080/v1/payments/BANKUS33/E2E-20261127-001
+Accept: application/json
+
+### Get payment status (ISO 20022 pacs.002 XML)
+GET http://localhost:8080/v1/payments/BANKUS33/E2E-20261127-001
+Accept: application/xml
+
+### Query payment status via pacs.028.001.07 (XML)
+POST http://localhost:8080/v1/pacs028
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.028.001.07">
+  <FIToFIPmtStsReq>
+    <GrpHdr>
+      <MsgId>STSREQ-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T18:00:00Z</CreDtTm>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>BANKUS33</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+    </GrpHdr>
+    <TxInf>
+      <StsReqId>REQ-001</StsReqId>
+      <OrgnlEndToEndId>E2E-20261127-001</OrgnlEndToEndId>
+      <OrgnlTxRef>
+        <DbtrAgt>
+          <FinInstnId>
+            <BICFI>BANKUS33</BICFI>
+          </FinInstnId>
+        </DbtrAgt>
+      </OrgnlTxRef>
+    </TxInf>
+  </FIToFIPmtStsReq>
+</Document>
+
+### Query payment status via pacs.028.001.07 (camelCase JSON)
+POST http://localhost:8080/v1/pacs028
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "STSREQ-20261129-002",
+    "creationDateTime": "2026-11-29T18:01:00Z",
+    "instructingAgent": {
+      "bicfi": "BANKUS33"
+    }
+  },
+  "transactionInformation": [
+    {
+      "statusRequestIdentification": "REQ-002",
+      "originalEndToEndIdentification": "E2E-20261127-001"
+    }
+  ]
+}
+
+### Submit pacs.008.001.14 credit transfer (XML)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.14">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-20261127-001</MsgId>
+      <CreDtTm>2026-11-27T17:00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>E2E-20261127-001</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">150.00</IntrBkSttlmAmt>
+      <ChrgBr>SLEV</ChrgBr>
+      <Dbtr>
+        <Nm>Alice</Nm>
+      </Dbtr>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BANKUS33</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BANKGB2L</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Bob</Nm>
+      </Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+### Submit pacs.008.001.14 credit transfer (camelCase JSON)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-20261127-002",
+    "creationDateTime": "2026-11-27T17:01:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-20261127-002"
+      },
+      "settlementAmount": {
+        "amount": "250.50",
+        "currency": "USD"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Alice"
+      },
+      "debtorAgent": {
+        "bicfi": "BANKUS33"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKGB2L"
+      },
+      "creditor": {
+        "name": "Bob"
+      }
+    }
+  ]
+}
+
+### Return a settled payment via pacs.004.001.14 (XML)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.14">
+  <PmtRtr>
+    <GrpHdr>
+      <MsgId>RTR-20261128-001</MsgId>
+      <CreDtTm>2026-11-28T19:00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <TxInf>
+      <RtrId>RTR-001</RtrId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>MSG-20261127-001</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.14</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlEndToEndId>E2E-20261127-001</OrgnlEndToEndId>
+      <RtrdIntrBkSttlmAmt Ccy="USD">150.00</RtrdIntrBkSttlmAmt>
+      <RtrRsnInf>
+        <Rsn>
+          <Cd>AC04</Cd>
+        </Rsn>
+      </RtrRsnInf>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BANKUS33</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BANKGB2L</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+    </TxInf>
+  </PmtRtr>
+</Document>
+
+### Return a settled payment via pacs.004.001.14 (camelCase JSON)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "RTR-20261128-002",
+    "creationDateTime": "2026-11-28T19:05:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "transactionInformation": [
+    {
+      "returnIdentification": "RTR-002",
+      "originalGroupInformation": {
+        "originalMessageIdentification": "MSG-20261127-002",
+        "originalMessageNameIdentification": "pacs.008.001.14"
+      },
+      "originalEndToEndIdentification": "E2E-20261127-002",
+      "returnedInterbankSettlementAmount": {
+        "amount": "250.50",
+        "currency": "USD"
+      },
+      "returnReasonInformation": [
+        {
+          "code": "AC04"
+        }
+      ],
+      "debtorAgent": {
+        "bicfi": "BANKUS33"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKGB2L"
+      }
+    }
+  ]
+}
+
+### Submit pacs.008.001.14 with invalid BIC (expects RJCT / AC01)
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-20261127-003",
+    "creationDateTime": "2026-11-27T17:02:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-20261127-003"
+      },
+      "settlementAmount": {
+        "amount": "100.00",
+        "currency": "USD"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Alice"
+      },
+      "debtorAgent": {
+        "bicfi": "BAD"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKGB2L"
+      },
+      "creditor": {
+        "name": "Bob"
+      }
+    }
+  ]
+}
+
+### Return a settled payment via pacs.004.001.14 (XML)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.004.001.14">
+  <PmtRtr>
+    <GrpHdr>
+      <MsgId>RTR-20261128-001</MsgId>
+      <CreDtTm>2026-11-28T19:00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <TxInf>
+      <RtrId>RTR-001</RtrId>
+      <OrgnlGrpInf>
+        <OrgnlMsgId>MSG-20261127-001</OrgnlMsgId>
+        <OrgnlMsgNmId>pacs.008.001.14</OrgnlMsgNmId>
+      </OrgnlGrpInf>
+      <OrgnlEndToEndId>E2E-20261127-001</OrgnlEndToEndId>
+      <RtrdIntrBkSttlmAmt Ccy="USD">150.00</RtrdIntrBkSttlmAmt>
+      <RtrRsnInf>
+        <Rsn>
+          <Cd>AC04</Cd>
+        </Rsn>
+      </RtrRsnInf>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BANKUS33</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BANKGB2L</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+    </TxInf>
+  </PmtRtr>
+</Document>
+
+### Return a settled payment via pacs.004.001.14 (camelCase JSON)
+POST http://localhost:8080/v1/pacs004
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "RTR-20261128-002",
+    "creationDateTime": "2026-11-28T19:05:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "transactionInformation": [
+    {
+      "returnIdentification": "RTR-002",
+      "originalGroupInformation": {
+        "originalMessageIdentification": "MSG-20261127-002",
+        "originalMessageNameIdentification": "pacs.008.001.14"
+      },
+      "originalEndToEndIdentification": "E2E-20261127-002",
+      "returnedInterbankSettlementAmount": {
+        "amount": "250.50",
+        "currency": "USD"
+      },
+      "returnReasonInformation": [
+        {
+          "code": "AC04"
+        }
+      ],
+      "debtorAgent": {
+        "bicfi": "BANKUS33"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKGB2L"
+      }
+    }
+  ]
+}
+
+### Register a Proxy / Alias (PayID -> BIC + Account)
+POST http://localhost:8080/v1/aliases
+Content-Type: application/json
+Accept: application/json
+
+{
+  "aliasType": "payid",
+  "aliasValue": "bob@bankgb2l.example",
+  "bic": "BANKGB2L",
+  "accountId": "GB29NWBK60161331926819",
+  "displayName": "Bob"
+}
+
+### Resolve a Proxy / Alias
+GET http://localhost:8080/v1/aliases/resolve?type=payid&value=bob@bankgb2l.example
+Accept: application/json
+
+### Enqueue DNS payment 1 (BANKUS33 -> BANKGB2L, $80.00)
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-20261128-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-MSG-001",
+    "creationDateTime": "2026-11-28T19:10:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-E2E-001"
+      },
+      "settlementAmount": {
+        "amount": "80.00",
+        "currency": "USD"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Alice"
+      },
+      "debtorAgent": {
+        "bicfi": "BANKUS33"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKGB2L"
+      },
+      "creditor": {
+        "name": "Bob"
+      }
+    }
+  ]
+}
+
+### Enqueue DNS payment 2 (offsetting BANKGB2L -> BANKUS33, $50.00)
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-20261128-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-MSG-002",
+    "creationDateTime": "2026-11-28T19:11:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-E2E-002"
+      },
+      "settlementAmount": {
+        "amount": "50.00",
+        "currency": "USD"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Bob"
+      },
+      "debtorAgent": {
+        "bicfi": "BANKGB2L"
+      },
+      "creditorAgent": {
+        "bicfi": "BANKUS33"
+      },
+      "creditor": {
+        "name": "Alice"
+      }
+    }
+  ]
+}
+
+### Close DNS batch & net settle (returns camt.053 statements)
+POST http://localhost:8080/v1/dns/batches/close?batchId=BATCH-20261128-001
+Accept: application/json
+
+### Fetch participant camt.053 statement (XML)
+GET http://localhost:8080/v1/dns/batches/BATCH-20261128-001/camt053?bic=BANKUS33
+Accept: application/xml
+
+### ---------------------------------------------------------------------------
+### Participant Registry & Liquidity Admin API (requires ADMIN_API_KEY if set)
+### ---------------------------------------------------------------------------
+# All /v1/participants* endpoints are operator-only. When ADMIN_API_KEY is set
+# in .env, requests must include Authorization: Bearer <key> or X-Admin-Key.
+# Missing or invalid credentials return 401 Unauthorized.
+
+### List all registered participants (banks and non-banks)
+GET http://localhost:8080/v1/participants
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Accept: application/json
+
+### List non-bank participants only (?kind=bank|non_bank)
+GET http://localhost:8080/v1/participants?kind=non_bank
+X-Admin-Key: {{$dotenv ADMIN_API_KEY}}
+Accept: application/json
+
+### Get a single participant's configuration, limits, and status
+GET http://localhost:8080/v1/participants/FINTECH01
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Accept: application/json
+
+### Register a direct clearing/sponsor bank
+# Direct participants hold their own prefunded row in clearing_positions and can
+# act as a sponsor for indirect non-bank participants.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "BANKGB2L",
+  "name": "UK Sponsor Bank",
+  "kind": "bank",
+  "settlement": { "mode": "direct" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8082/v1/pacs008",
+  "supportedCurrencies": ["USD", "ZAR", "GBP"],
+  "maxTxAmount": "1000000.00"
+}
+
+### Register a direct non-bank PSP (e.g. licensed fintech under PEM/PayShap)
+# Holds its own prefunded clearing position, enforces ZAR-only and a 50,000 cap,
+# and receives forwarded pacs.008 instructions at its own endpointUrl.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "FINTECH01",
+  "name": "Direct Fintech PSP",
+  "kind": "non_bank",
+  "settlement": { "mode": "direct" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8083/v1/pacs008",
+  "supportedCurrencies": ["ZAR"],
+  "maxTxAmount": "50000.00"
+}
+
+### Register a sponsored non-bank wallet (settles via BANKGB2L)
+# Sponsored participants do NOT hold a clearing_positions row; their debits and
+# credits settle against their sponsor bank's (BANKGB2L) position, while
+# forwarded pacs.008 instructions still go to WALLETZA1's own endpointUrl.
+POST http://localhost:8080/v1/participants
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "WALLETZA1",
+  "name": "Sponsored Mobile Wallet",
+  "kind": "non_bank",
+  "settlement": { "mode": "sponsored", "sponsor": "BANKGB2L" },
+  "status": "active",
+  "endpointUrl": "http://127.0.0.1:8084/v1/pacs008",
+  "supportedCurrencies": ["ZAR"],
+  "maxTxAmount": "5000.00"
+}
+
+### Open a prefunded clearing position for a direct participant (201 Created)
+# Fails with 400 Bad Request if called for a sponsored participant.
+POST http://localhost:8080/v1/participants/FINTECH01/positions
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+
+{
+  "currency": "ZAR",
+  "available": "25000.00"
+}
+
+### Top up (credit) an existing direct participant position (200 OK + balance)
+POST http://localhost:8080/v1/participants/FINTECH01/positions/credit
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "currency": "ZAR",
+  "amount": "10000.00"
+}
+
+### Suspend or update a participant (200 OK)
+# While suspended, any payment involving WALLETZA1 is rejected with ISO code AG01.
+# Exceeding maxTxAmount rejects with AM02; unsupported currency rejects with AM03.
+PATCH http://localhost:8080/v1/participants/WALLETZA1
+Authorization: Bearer {{$dotenv ADMIN_API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "suspended",
+  "maxTxAmount": "2500.00"
+}
+
+### ---------------------------------------------------------------------------
+### Non-Bank Payments (ClrSysMmbId / Othr) & Sponsored Settlement
+### ---------------------------------------------------------------------------
+
+### Submit pacs.008 XML from direct non-bank (ClrSysMmbId) to sponsored wallet (Othr)
+# Non-banks without a SWIFT BIC use <ClrSysMmbId><MmbId> or <Othr><Id> per XSD.
+# Clearing reserves R350.00 from FINTECH01; on creditor ACCP, credits BANKGB2L.
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.14">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MSG-NB-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T14:30:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>E2E-NB-20261129-001</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">350.00</IntrBkSttlmAmt>
+      <ChrgBr>SLEV</ChrgBr>
+      <Dbtr>
+        <Nm>Thabo</Nm>
+      </Dbtr>
+      <DbtrAgt>
+        <FinInstnId>
+          <ClrSysMmbId>
+            <MmbId>FINTECH01</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <Othr>
+            <Id>WALLETZA1</Id>
+          </Othr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Lerato</Nm>
+      </Cdtr>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+### Submit pacs.008 JSON from direct non-bank to sponsored wallet
+# CamelCase JSON equivalent using clearingSystemMemberId and otherId.
+POST http://localhost:8080/v1/pacs008
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "MSG-NB-20261129-002",
+    "creationDateTime": "2026-11-29T14:31:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-NB-20261129-002"
+      },
+      "settlementAmount": {
+        "amount": "120.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Thabo"
+      },
+      "debtorAgent": {
+        "clearingSystemMemberId": "FINTECH01"
+      },
+      "creditorAgent": {
+        "otherId": "WALLETZA1"
+      },
+      "creditor": {
+        "name": "Lerato"
+      }
+    }
+  ]
+}
+
+### Enqueue non-bank DNS payment (settles net onto sponsor BANKGB2L)
+# Validates participant limits/status immediately; when the batch closes,
+# WALLETZA1's net position rolls up into BANKGB2L's clearing_positions row.
+POST http://localhost:8080/v1/dns/pacs008?batchId=BATCH-ZAR-001
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "DNS-NB-001",
+    "creationDateTime": "2026-11-29T14:32:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "DNS-NB-E2E-001"
+      },
+      "settlementAmount": {
+        "amount": "500.00",
+        "currency": "ZAR"
+      },
+      "chargeBearer": "SLEV",
+      "debtor": {
+        "name": "Thabo"
+      },
+      "debtorAgent": {
+        "clearingSystemMemberId": "FINTECH01"
+      },
+      "creditorAgent": {
+        "otherId": "WALLETZA1"
+      },
+      "creditor": {
+        "name": "Lerato"
+      }
+    }
+  ]
+}

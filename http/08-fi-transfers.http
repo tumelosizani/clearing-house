@@ -1,0 +1,68 @@
+### ---------------------------------------------------------------------------
+### Financial Institution Credit Transfers (pacs.009.001.13)
+### ---------------------------------------------------------------------------
+
+### Bank-to-bank liquidity / DNS net settlement transfer (XML)
+POST http://localhost:8080/v1/pacs009
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.009.001.13">
+  <FICdtTrf>
+    <GrpHdr>
+      <MsgId>FI-ZA-20261129-001</MsgId>
+      <CreDtTm>2026-11-29T18:20:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <EndToEndId>E2E-FI-20261129-001</EndToEndId>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">5000.00</IntrBkSttlmAmt>
+      <Dbtr>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </Dbtr>
+      <Cdtr>
+        <FinInstnId>
+          <BICFI>SBZAZAJJ</BICFI>
+        </FinInstnId>
+      </Cdtr>
+    </CdtTrfTxInf>
+  </FICdtTrf>
+</Document>
+
+### Bank-to-bank liquidity transfer (camelCase JSON)
+POST http://localhost:8080/v1/pacs009
+Content-Type: application/json
+Accept: application/json
+
+{
+  "groupHeader": {
+    "messageIdentification": "FI-ZA-20261129-002",
+    "creationDateTime": "2026-11-29T18:21:00Z",
+    "numberOfTransactions": "1",
+    "settlementMethod": "CLRG"
+  },
+  "creditTransferTransaction": [
+    {
+      "paymentIdentification": {
+        "endToEndIdentification": "E2E-FI-20261129-002"
+      },
+      "settlementAmount": {
+        "amount": "2500.00",
+        "currency": "ZAR"
+      },
+      "debtor": {
+        "bicfi": "ABSAZAJJ"
+      },
+      "creditor": {
+        "bicfi": "SBZAZAJJ"
+      }
+    }
+  ]
+}

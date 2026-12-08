@@ -1,0 +1,97 @@
+### ---------------------------------------------------------------------------
+### Payment Recalls (camt.056.001.12 & camt.029.001.14)
+### ---------------------------------------------------------------------------
+
+### Submit debtor-initiated recall via camt.056.001.12 (XML)
+POST http://localhost:8080/v1/camt056
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.056.001.12">
+  <FIToFIPmtCxlReq>
+    <Assgnmt>
+      <Id>ASSGN-ZA-20261129-001</Id>
+      <Assgnr>
+        <Agt>
+          <FinInstnId>
+            <BICFI>ABSAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Assgnr>
+      <Assgne>
+        <Agt>
+          <FinInstnId>
+            <BICFI>SBZAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Assgne>
+      <CreDtTm>2026-11-29T18:15:00Z</CreDtTm>
+    </Assgnmt>
+    <Case>
+      <Id>CASE-ZA-20261129-001</Id>
+      <Cretr>
+        <Agt>
+          <FinInstnId>
+            <BICFI>ABSAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Cretr>
+    </Case>
+    <Undrlyg>
+      <TxInf>
+        <CxlId>CXL-ZA-001</CxlId>
+        <OrgnlEndToEndId>E2E-ZA-20261129-001</OrgnlEndToEndId>
+        <CxlRsnInf>
+          <Rsn>
+            <Cd>FRAD</Cd>
+          </Rsn>
+        </CxlRsnInf>
+      </TxInf>
+    </Undrlyg>
+  </FIToFIPmtCxlReq>
+</Document>
+
+### Inspect recall case status
+GET http://localhost:8080/v1/recalls/CASE-ZA-20261129-001
+Accept: application/json
+
+### Creditor accepts recall via camt.029.001.14 (XML, CNCL -> triggers return)
+POST http://localhost:8080/v1/camt029
+Content-Type: application/xml
+Accept: application/xml
+
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.029.001.14">
+  <RsltnOfInvstgtn>
+    <Assgnmt>
+      <Id>RES-ZA-20261129-001</Id>
+      <Assgnr>
+        <Agt>
+          <FinInstnId>
+            <BICFI>SBZAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Assgnr>
+      <Assgne>
+        <Agt>
+          <FinInstnId>
+            <BICFI>ABSAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Assgne>
+      <CreDtTm>2026-11-29T18:16:00Z</CreDtTm>
+    </Assgnmt>
+    <RslvdCase>
+      <Id>CASE-ZA-20261129-001</Id>
+      <Cretr>
+        <Agt>
+          <FinInstnId>
+            <BICFI>ABSAZAJJ</BICFI>
+          </FinInstnId>
+        </Agt>
+      </Cretr>
+    </RslvdCase>
+    <Sts>
+      <Conf>CNCL</Conf>
+    </Sts>
+  </RsltnOfInvstgtn>
+</Document>

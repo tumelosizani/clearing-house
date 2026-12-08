@@ -11,4 +11,9 @@ ignore = [
     # rsa 0.9.10 (transitive via optional sqlx-mysql in Cargo.lock):
     # workspace only enables sqlx's `postgres` feature.
     "RUSTSEC-2023-0071",
+
+    # quick-xml 0.37.5 (transitive via object_store 0.11.2):
+    # temporary until object_store is upgraded to 0.14+ (PR #6) with rustls CryptoProvider configured.
+    "RUSTSEC-2026-0194",
+    "RUSTSEC-2026-0195",
 ]

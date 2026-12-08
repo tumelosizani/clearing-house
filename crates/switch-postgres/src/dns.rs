@@ -161,7 +161,7 @@ impl DnsStore {
         }
 
         let mut statements = Vec::with_capacity(positions.len());
-        for (pos, (_, available, reserved)) in positions.iter().zip(locked.into_iter()) {
+        for (pos, (_, available, reserved)) in positions.iter().zip(locked) {
             let bal = Balance {
                 available,
                 reserved,

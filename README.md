@@ -14,31 +14,27 @@ Clearing House sits between participating financial institutions (`DbtrAgt` and 
 
 The switch separates network I/O and XML codec parsing from a deterministic, single-writer clearing core to eliminate lock contention and guarantee strict ACID invariants.
 
-```text
-+------------------+       pacs.008 (XML)       +-----------------------------------+
-|  Debtor Bank     | -------------------------> |           switch-api              |
-|  (e.g. BANKUS33) | <------------------------- |     (Axum / TLS / Rate Limit)     |
-+------------------+       pacs.002 (XML)       +-----------------------------------+
-                                                                  |
-                                                                  v
-                                                +-----------------------------------+
-                                                |         iso20022-codec            |
-                                                |  (Zero-copy quick-xml & XSD check)|
-                                                +-----------------------------------+
-                                                                  |
-                                                                  v
-+------------------+                            +-----------------------------------+
-|  Creditor Bank   | <----- pacs.008 (Fwd) ---- |           switch-domain           |
-|  (e.g. BANKGB2L) | ------ pacs.002 (ACSC) --> |  • Idempotency Guard              |
-+------------------+                            |  • Scheme & Proxy Validation      |
-                                                |  • Liquidity Reservation Engine   |
-                                                +-----------------------------------+
-                                                                  |
-                                                                  v
-                                                +-----------------------------------+
-                                                |      PostgreSQL Audit Ledger      |
-                                                | (Double-Entry + Raw XML Archive)  |
-                                                +-----------------------------------+
+```mermaid
+flowchart TB
+    Debtor["Debtor Bank (e.g. BANKUS33)"]
+    Creditor["Creditor Bank (e.g. BANKGB2L)"]
+
+    subgraph Switch["Clearing House (RapidSwitch)"]
+        API["switch-api (Axum / mTLS / Rate Limit)"]
+        Codec["iso20022-codec (quick-xml & JSON DTOs)"]
+        App["switch-app (Services / XMLDSig / S3 Archive)"]
+        Domain["switch-domain (Idempotency / Scheme & Proxy / Liquidity Pool)"]
+        PG["switch-postgres (Double-Entry Ledger & Outbox)"]
+    end
+
+    Debtor -->|"pacs.008 (XML / JSON)"| API
+    API -->|"pacs.002 (ACCP / ACSC / RJCT)"| Debtor
+    API --> Codec
+    Codec --> App
+    App --> Domain
+    Domain --> PG
+    API -->|"pacs.008 (Forward)"| Creditor
+    Creditor -->|"pacs.002 (ACSC / RJCT)"| API
 ```
 
 ### Transaction Lifecycle (State Machine)

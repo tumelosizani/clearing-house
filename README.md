@@ -171,17 +171,6 @@ cargo test --workspace -- --include-ignored
 
 ---
 
-## 🗺 Roadmap
-
-* [x] Workspace & crate skeleton (`switch-domain`, `iso20022-codec`, `switch-api`, `participant-sim`)
-* [x] Core `pacs.008` / `pacs.002` / `pacs.004` / `pacs.028` / `camt.056` / `camt.029` / `pacs.009` real-time clearing & recall state machine
-* [x] Prefunded settlement liquidity pool & `AM04` rejection handling
-* [x] Proxy / Alias Resolution Service (Mobile number / Email / PayID $\rightarrow$ BIC + Account)
-* [x] Deferred Net Settlement (DNS) batch window mode with `camt.053` statements
-* [x] mTLS participant authentication & XMLDSig payload signing
-
----
-
 ## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
